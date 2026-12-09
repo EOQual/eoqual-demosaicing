@@ -4,6 +4,8 @@
 
 # eoqual-demosaicing
 
+📖 **Documentation en ligne : <https://eoqual.github.io/eoqual-demosaicing/>** — documents techniques, notes de version et référence de l'API.
+
 Collection de méthodes de démosaïçage d'images issues d'un capteur à
 matrice de filtres colorés (motif de Bayer) — voir
 **[documents techniques](docs/technique/index.md)** pour le détail de
