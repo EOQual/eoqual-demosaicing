@@ -22,8 +22,8 @@ __all__ = [
     'combine_channels',
     'extract_channel',
     'extract_subsampled_plane',
-    'get_mosaic_masks_GGRB',
-    'get_mosaic_masks_RGB',
+    'get_mosaic_masks_ggrb',
+    'get_mosaic_masks_rgb',
     'extract_bayer_separated_planes',
     'rgb_to_bayer',
 ]
@@ -106,7 +106,7 @@ def extract_subsampled_plane(
     return R, G, B
 
 
-def get_mosaic_masks_GGRB(
+def get_mosaic_masks_ggrb(
     pattern: Literal['GRBG', 'RGGB', 'GBRG', 'BGGR'],
     shape: Tuple[int, int]
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -130,14 +130,14 @@ def get_mosaic_masks_GGRB(
     g1_row = bayer_offsets(pattern)['G1'][0]
     # Gr : vert sur la ligne du rouge ; Gb : vert sur la ligne du bleu.
     green_on_red, green_on_blue = ('G1', 'G2') if g1_row == r_row else ('G2', 'G1')
-    maskGr = masks[green_on_red].astype(np.float64)
-    maskGb = masks[green_on_blue].astype(np.float64)
-    maskR = masks['R'].astype(np.float64)
-    maskB = masks['B'].astype(np.float64)
-    return (maskGr, maskGb, maskR, maskB)
+    mask_Gr = masks[green_on_red].astype(np.float64)
+    mask_Gb = masks[green_on_blue].astype(np.float64)
+    mask_R = masks['R'].astype(np.float64)
+    mask_B = masks['B'].astype(np.float64)
+    return (mask_Gr, mask_Gb, mask_R, mask_B)
 
 
-def get_mosaic_masks_RGB(
+def get_mosaic_masks_rgb(
     pattern: Literal['GRBG', 'RGGB', 'GBRG', 'BGGR'],
     shape: Tuple[int, int]
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:

@@ -57,7 +57,7 @@ import numpy as np
 from scipy import ndimage
 from scipy.signal import firls
 
-from ...core.bayer import get_mosaic_masks_RGB
+from ...core.bayer import get_mosaic_masks_rgb
 
 __all__ = ["lslcd_demosaic"]
 
@@ -92,7 +92,7 @@ def lslcd_demosaic(image: np.ndarray, pattern: str = "RGGB") -> np.ndarray:
         Image RGB démosaïquée, forme ``(H, W, 3)``.
     """
     mosaic = np.asarray(image, dtype=np.float64)
-    red_mask, green_mask, blue_mask = get_mosaic_masks_RGB(pattern, mosaic.shape)
+    red_mask, green_mask, blue_mask = get_mosaic_masks_rgb(pattern, mosaic.shape)
 
     # Porteuses en damier dérivées du motif : +1/-1 selon vert/non-vert
     # (fréquence diagonale), et selon que la ligne/colonne porte le

@@ -4,7 +4,16 @@
 
 Non publié
 
-:   -   Référence technique découpée en documents spécialisés dans
+:   -   Nommage PEP 8 (snake_case, avec exception pour la notation
+        physique et mathématique, dont les canaux `R`, `Gr`, `Gb`, `B`).
+        **Fonctions renommées** dans `core.bayer` :
+        `get_mosaic_masks_rgb` (ex-`get_mosaic_masks_RGB`) et
+        `get_mosaic_masks_ggrb` (ex-`get_mosaic_masks_GGRB`). Modules
+        internes des méthodes ARI et RI renommés (`backends/ari/lib/`,
+        `backends/ri/lib/`, ex. `ari_green_interpolation.py`), sans
+        changement de résultat ; `demosaic()` et le registre des méthodes
+        sont inchangés.
+    -   Référence technique découpée en documents spécialisés dans
         `docs/technique/` (méthodes génériques, propres, publiées ;
         démosaïçage et bruit dans `bruit/`) ; les chapitres gardent leur
         numéro.

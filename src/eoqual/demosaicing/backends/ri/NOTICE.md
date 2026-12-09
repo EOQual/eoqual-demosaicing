@@ -21,8 +21,9 @@ référence distribué avec l'article IPOL :
     Image Demosaicking" et sa variante pondérée.
 
 Modifications apportées : fonctions renommées et regroupées sous
-`lib/` (ex. `RIgreen_interpolation.py`), imports adaptés à la structure
-du paquet `eoqual-demosaicing` ; logique de calcul inchangée.
+`lib/` (ex. `ri_green_interpolation.py`), modules, fonctions et
+variables renommés selon PEP 8, imports adaptés à la structure du paquet
+`eoqual-demosaicing` ; logique de calcul inchangée.
 
 Voir `THIRD_PARTY_LICENSES.md` (racine du projet) pour l'entrée
 correspondante dans l'audit des licences.

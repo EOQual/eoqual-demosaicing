@@ -31,10 +31,10 @@ from typing import Literal, Optional
 
 import numpy as np
 
-from ...core.bayer import get_mosaic_masks_RGB
-from .lib.RIblue_interpolation import blue_interpolation
-from .lib.RIgreen_interpolation import green_interpolation
-from .lib.RIred_interpolation import red_interpolation
+from ...core.bayer import get_mosaic_masks_rgb
+from .lib.ri_blue_interpolation import blue_interpolation
+from .lib.ri_green_interpolation import green_interpolation
+from .lib.ri_red_interpolation import red_interpolation
 
 __all__ = ["ri_demosaic"]
 
@@ -67,7 +67,7 @@ def ri_demosaic(
         Image RGB démosaïquée, forme ``(H, W, 3)``.
     """
     # Masque RGB de la mosaïque
-    mask = np.stack(get_mosaic_masks_RGB(pattern, image.shape), -1)
+    mask = np.stack(get_mosaic_masks_rgb(pattern, image.shape), -1)
 
     # Génération de la mosaïque par canal
     mosaic = (image[..., None] * mask).astype(np.float32)

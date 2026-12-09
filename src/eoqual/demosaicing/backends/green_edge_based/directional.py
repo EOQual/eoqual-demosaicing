@@ -19,7 +19,7 @@ from typing import Literal
 import numpy as np
 from scipy import ndimage
 
-from ...core.bayer import combine_channels, get_mosaic_masks_RGB
+from ...core.bayer import combine_channels, get_mosaic_masks_rgb
 
 __all__ = ["green_edge_based_demosaic"]
 
@@ -44,7 +44,7 @@ def green_edge_based_demosaic(
         Image RGB démosaïquée, forme ``(H, W, 3)``.
     """
     typ = image.dtype
-    mask_red, mask_green, mask_blue = get_mosaic_masks_RGB(pattern, image.shape)
+    mask_red, mask_green, mask_blue = get_mosaic_masks_rgb(pattern, image.shape)
 
     # Extraction des valeurs de base de la couleur verte
     greenbase = image * mask_green

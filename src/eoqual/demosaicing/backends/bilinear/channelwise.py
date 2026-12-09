@@ -16,7 +16,7 @@ from typing import Literal, Tuple
 import numpy as np
 from scipy import ndimage
 
-from ...core.bayer import combine_channels, get_mosaic_masks_RGB
+from ...core.bayer import combine_channels, get_mosaic_masks_rgb
 
 __all__ = ["bilinear_demosaic"]
 
@@ -41,7 +41,7 @@ def _bilinear_channels(
         Les canaux rouge, vert et bleu interpolés.
     """
     typ = image.dtype
-    red_mask, green_mask, blue_mask = get_mosaic_masks_RGB(pattern, image.shape)
+    red_mask, green_mask, blue_mask = get_mosaic_masks_rgb(pattern, image.shape)
 
     red = image * red_mask
     green = image * green_mask

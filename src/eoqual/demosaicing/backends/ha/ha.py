@@ -21,7 +21,7 @@ from typing import Literal
 import cv2
 import numpy as np
 
-from ...core.bayer import get_mosaic_masks_RGB, get_mosaic_masks_GGRB
+from ...core.bayer import get_mosaic_masks_rgb, get_mosaic_masks_ggrb
 
 __all__ = ["ha_demosaic"]
 
@@ -80,27 +80,27 @@ def ha_green_interpolation(mosaic: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """
     Kh = np.array([[1/2, 0, 1/2]], dtype=np.float32)
     Kv = Kh.T
-    Deltah = np.array([[1, 0, -2, 0, 1]], dtype=int)
-    Deltav = Deltah.T
+    delta_h = np.array([[1, 0, -2, 0, 1]], dtype=int)
+    delta_v = delta_h.T
 
-    Diffh = np.array([[1, 0, -1]], dtype=int)
-    Diffv = Diffh.T
+    diff_h = np.array([[1, 0, -1]], dtype=int)
+    diff_v = diff_h.T
 
     # Get raw CFA data
     rawq = np.sum(mosaic, axis=2)
 
-    rawh = conv_optimized(rawq, Kh) - conv_optimized(rawq, Deltah / 4)
-    rawv = conv_optimized(rawq, Kv) - conv_optimized(rawq, Deltav / 4)
+    rawh = conv_optimized(rawq, Kh) - conv_optimized(rawq, delta_h / 4)
+    rawv = conv_optimized(rawq, Kv) - conv_optimized(rawq, delta_v / 4)
 
-    CLh = np.abs(conv_optimized(rawq, Diffh)) + np.abs(conv_optimized(rawq, Deltah))
-    CLv = np.abs(conv_optimized(rawq, Diffv)) + np.abs(conv_optimized(rawq, Deltav))
+    CL_h = np.abs(conv_optimized(rawq, diff_h)) + np.abs(conv_optimized(rawq, delta_h))
+    CL_v = np.abs(conv_optimized(rawq, diff_v)) + np.abs(conv_optimized(rawq, delta_v))
 
     # Implement the logic to assign:
-    #    rawh when CLv > CLh
-    #    rawv when CLv < CLh
+    #    rawh when CL_v > CL_h
+    #    rawv when CL_v < CL_h
     #    (rawh+rawv)/2 otherwise
-    CLlocation = np.sign(CLh - CLv)
-    green = (1 + CLlocation) * rawv / 2 + (1 - CLlocation) * rawh / 2
+    CL_location = np.sign(CL_h - CL_v)
+    green = (1 + CL_location) * rawv / 2 + (1 - CL_location) * rawh / 2
 
     # Inverse mask
     imask = (mask == 0)
@@ -110,7 +110,7 @@ def ha_green_interpolation(mosaic: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return green
 
 
-def ha_blue_interpolation(green: np.ndarray, mosaicB: np.ndarray, mask: np.ndarray) -> np.ndarray:
+def ha_blue_interpolation(green: np.ndarray, mosaic_B: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """
     Hamilton-Adams blue channel processing.
     This function implements Algorithm 2 for blue channel interpolation.
@@ -119,7 +119,7 @@ def ha_blue_interpolation(green: np.ndarray, mosaicB: np.ndarray, mask: np.ndarr
     ----------
     green : np.ndarray
         The interpolated green channel.
-    mosaicB : np.ndarray
+    mosaic_B : np.ndarray
         The blue channel of Bayer mosaic image).
     mask : np.ndarray
         The mask corresponding to the mosaic.
@@ -129,38 +129,38 @@ def ha_blue_interpolation(green: np.ndarray, mosaicB: np.ndarray, mask: np.ndarr
     np.ndarray
         The interpolated blue channel.
     """
-    maskGr, maskGb, maskR, _ = mask
+    mask_Gr, mask_Gb, mask_R, _ = mask
 
     Kh = np.array([[1, 0, 1]], dtype=int)
     Kv = Kh.T
     Kp = np.array([[1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=np.int8)
     Kn = np.array([[0, 0, 1], [0, 0, 0], [1, 0, 0]], dtype=np.int8)
 
-    Deltap = np.array([[1, 0, 0], [0, -2, 0], [0, 0, 1]], dtype=np.int8)
-    Deltan = np.array([[0, 0, 1], [0, -2, 0], [1, 0, 0]], dtype=np.int8)
+    delta_p = np.array([[1, 0, 0], [0, -2, 0], [0, 0, 1]], dtype=np.int8)
+    delta_n = np.array([[0, 0, 1], [0, -2, 0], [1, 0, 0]], dtype=np.int8)
 
-    Deltah = np.array([[1, -2, 1]], dtype=int)
-    Deltav = Deltah.T
+    delta_h = np.array([[1, -2, 1]], dtype=int)
+    delta_v = delta_h.T
 
-    Diffp = np.array([[-1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=np.int8)
-    Diffn = np.array([[0, 0, -1], [0, 0, 0], [1, 0, 0]], dtype=np.int8)
+    diff_p = np.array([[-1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=np.int8)
+    diff_n = np.array([[0, 0, -1], [0, 0, 0], [1, 0, 0]], dtype=np.int8)
 
-    Bh = maskGb * (0.5 * conv_optimized(mosaicB, Kh) - 0.25 * conv_optimized(green, Deltah))
-    Bv = maskGr * (0.5 * conv_optimized(mosaicB, Kv) - 0.25 * conv_optimized(green, Deltav))
-    Bp = maskR  * (0.5 * conv_optimized(mosaicB, Kp) - 0.25 * conv_optimized(green, Deltap))
-    Bn = maskR  * (0.5 * conv_optimized(mosaicB, Kn) - 0.25 * conv_optimized(green, Deltan))
+    Bh = mask_Gb * (0.5 * conv_optimized(mosaic_B, Kh) - 0.25 * conv_optimized(green, delta_h))
+    Bv = mask_Gr * (0.5 * conv_optimized(mosaic_B, Kv) - 0.25 * conv_optimized(green, delta_v))
+    Bp = mask_R  * (0.5 * conv_optimized(mosaic_B, Kp) - 0.25 * conv_optimized(green, delta_p))
+    Bn = mask_R  * (0.5 * conv_optimized(mosaic_B, Kn) - 0.25 * conv_optimized(green, delta_n))
 
-    CLp = maskR * (np.abs(conv_optimized(mosaicB, Diffp)) + np.abs(conv_optimized(green, Deltap)))
-    CLn = maskR * (np.abs(conv_optimized(mosaicB, Diffn)) + np.abs(conv_optimized(green, Deltan)))
+    CL_p = mask_R * (np.abs(conv_optimized(mosaic_B, diff_p)) + np.abs(conv_optimized(green, delta_p)))
+    CL_n = mask_R * (np.abs(conv_optimized(mosaic_B, diff_n)) + np.abs(conv_optimized(green, delta_n)))
 
-    CLlocation = np.sign(CLp - CLn)
-    blue = (1 + CLlocation) * Bn / 2 + (1 - CLlocation) * Bp / 2
-    blue = blue + Bh + Bv + mosaicB
+    CL_location = np.sign(CL_p - CL_n)
+    blue = (1 + CL_location) * Bn / 2 + (1 - CL_location) * Bp / 2
+    blue = blue + Bh + Bv + mosaic_B
 
     return blue
 
 
-def ha_red_interpolation(green: np.ndarray, mosaicR: np.ndarray, mask: np.ndarray) -> np.ndarray:
+def ha_red_interpolation(green: np.ndarray, mosaic_R: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """
     Hamilton-Adams red channel processing.
     This function implements Algorithm 2 for red channel interpolation.
@@ -169,7 +169,7 @@ def ha_red_interpolation(green: np.ndarray, mosaicR: np.ndarray, mask: np.ndarra
     ----------
     green : np.ndarray
         The interpolated green channel.
-    mosaicR : np.ndarray
+    mosaic_R : np.ndarray
         The red channel of Bayer mosaic image.
     mask : np.ndarray
         The mask corresponding to the mosaic.
@@ -179,33 +179,33 @@ def ha_red_interpolation(green: np.ndarray, mosaicR: np.ndarray, mask: np.ndarra
     np.ndarray
         The interpolated red channel.
     """
-    maskGr, maskGb, _, maskB = mask
+    mask_Gr, mask_Gb, _, mask_B = mask
 
     Kh = np.array([[1, 0, 1]], dtype=int)
     Kv = Kh.T
     Kp = np.array([[1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=int)
     Kn = np.array([[0, 0, 1], [0, 0, 0], [1, 0, 0]], dtype=int)
 
-    Deltap = np.array([[1, 0, 0], [0, -2, 0], [0, 0, 1]], dtype=int)
-    Deltan = np.array([[0, 0, 1], [0, -2, 0], [1, 0, 0]], dtype=int)
+    delta_p = np.array([[1, 0, 0], [0, -2, 0], [0, 0, 1]], dtype=int)
+    delta_n = np.array([[0, 0, 1], [0, -2, 0], [1, 0, 0]], dtype=int)
 
-    Deltah = np.array([[1, -2, 1]], dtype=int)
-    Deltav = Deltah.T
+    delta_h = np.array([[1, -2, 1]], dtype=int)
+    delta_v = delta_h.T
 
-    Diffp = np.array([[-1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=int)
-    Diffn = np.array([[0, 0, -1], [0, 0, 0], [1, 0, 0]], dtype=int)
+    diff_p = np.array([[-1, 0, 0], [0, 0, 0], [0, 0, 1]], dtype=int)
+    diff_n = np.array([[0, 0, -1], [0, 0, 0], [1, 0, 0]], dtype=int)
 
-    Rh = maskGr * (0.5 * conv_optimized(mosaicR, Kh) - 0.25 * conv_optimized(green, Deltah))
-    Rv = maskGb * (0.5 * conv_optimized(mosaicR, Kv) - 0.25 * conv_optimized(green, Deltav))
-    Rp = maskB  * (0.5 * conv_optimized(mosaicR, Kp) - 0.25 * conv_optimized(green, Deltap))
-    Rn = maskB  * (0.5 * conv_optimized(mosaicR, Kn) - 0.25 * conv_optimized(green, Deltan))
+    Rh = mask_Gr * (0.5 * conv_optimized(mosaic_R, Kh) - 0.25 * conv_optimized(green, delta_h))
+    Rv = mask_Gb * (0.5 * conv_optimized(mosaic_R, Kv) - 0.25 * conv_optimized(green, delta_v))
+    Rp = mask_B  * (0.5 * conv_optimized(mosaic_R, Kp) - 0.25 * conv_optimized(green, delta_p))
+    Rn = mask_B  * (0.5 * conv_optimized(mosaic_R, Kn) - 0.25 * conv_optimized(green, delta_n))
 
-    CLp = maskB * (np.abs(conv_optimized(mosaicR, Diffp)) + np.abs(conv_optimized(green, Deltap)))
-    CLn = maskB * (np.abs(conv_optimized(mosaicR, Diffn)) + np.abs(conv_optimized(green, Deltan)))
+    CL_p = mask_B * (np.abs(conv_optimized(mosaic_R, diff_p)) + np.abs(conv_optimized(green, delta_p)))
+    CL_n = mask_B * (np.abs(conv_optimized(mosaic_R, diff_n)) + np.abs(conv_optimized(green, delta_n)))
 
-    CLlocation = np.sign(CLp - CLn)
-    red = (1 + CLlocation) * Rn / 2 + (1 - CLlocation) * Rp / 2
-    red = red + Rh + Rv + mosaicR
+    CL_location = np.sign(CL_p - CL_n)
+    red = (1 + CL_location) * Rn / 2 + (1 - CL_location) * Rp / 2
+    red = red + Rh + Rv + mosaic_R
 
     return red
 
@@ -227,7 +227,7 @@ def ha_demosaic(image: np.ndarray, pattern: Literal['RGGB', 'BGGR', 'GRBG', 'GBR
         Image RGB démosaïquée, forme ``(H, W, 3)``.
     """
     # Masque RGB de la mosaïque
-    mask_rgb = np.stack(get_mosaic_masks_RGB(pattern, image.shape), -1)
+    mask_rgb = np.stack(get_mosaic_masks_rgb(pattern, image.shape), -1)
 
     # Génération de la mosaïque par canal
     mosaic = (image[..., None] * mask_rgb).astype(np.float32)
@@ -237,7 +237,7 @@ def ha_demosaic(image: np.ndarray, pattern: Literal['RGGB', 'BGGR', 'GRBG', 'GBR
     del mask_rgb
 
     # Masque Gr/Gb/R/B de la mosaïque
-    mask = get_mosaic_masks_GGRB(pattern, image.shape)
+    mask = get_mosaic_masks_ggrb(pattern, image.shape)
 
     # Interpolation rouge et bleue (Algorithme 2)
     red = ha_red_interpolation(green, mosaic[:, :, 0], mask)

@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from eoqual.demosaicing.core.bayer import extract_channel, get_mosaic_masks_GGRB
+from eoqual.demosaicing.core.bayer import extract_channel, get_mosaic_masks_ggrb
 
 PATTERNS = ["RGGB", "BGGR", "GRBG", "GBRG"]
 
@@ -20,6 +20,6 @@ def test_pattern_layout_matches_name(pattern):
 @pytest.mark.parametrize("pattern", PATTERNS)
 def test_extract_channel_matches_masks(pattern):
     image = np.random.default_rng(0).uniform(1, 2, (6, 8))
-    mask_gr, mask_gb, mask_r, mask_b = get_mosaic_masks_GGRB(pattern, image.shape)
+    mask_gr, mask_gb, mask_r, mask_b = get_mosaic_masks_ggrb(pattern, image.shape)
     for channel, mask in (("R", mask_r), ("G", mask_gr + mask_gb), ("B", mask_b)):
         assert np.array_equal(extract_channel(image, channel, pattern) > 0, mask > 0)

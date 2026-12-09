@@ -97,20 +97,20 @@ def malvar_demosaic(image: np.ndarray, pattern: Literal['RGGB', 'BGGR'] = 'RGGB'
     # division by 8 is to make the kernel sum to 1
     # (preserve energy)
     kgreen           = np.asarray(kernel_G_at_R_or_B) / 8
-    kgreensameColumn = np.asarray(kernel_R_at_G_in_RB) / 8
-    kgreensameRow    = np.asarray(kernel_R_at_G_in_BR) / 8
-    kdiagonalRB      = np.asarray(kernel_R_at_B_in_BB) / 8
+    kgreen_same_column = np.asarray(kernel_R_at_G_in_RB) / 8
+    kgreen_same_row    = np.asarray(kernel_R_at_G_in_BR) / 8
+    kdiagonal_RB      = np.asarray(kernel_R_at_B_in_BB) / 8
  
     # there is only one filter for G
-    Gest = ndimage.convolve(img_float, kgreen)
+    G_est = ndimage.convolve(img_float, kgreen)
  
     # there are only three unique convolutions remaining
-    c1 = ndimage.convolve(img_float, kgreensameColumn)
-    c2 = ndimage.convolve(img_float, kgreensameRow)
-    c3 = ndimage.convolve(img_float, kdiagonalRB)
+    c1 = ndimage.convolve(img_float, kgreen_same_column)
+    c2 = ndimage.convolve(img_float, kgreen_same_row)
+    c3 = ndimage.convolve(img_float, kdiagonal_RB)
  
     red   = np.empty_like(img_float)
-    green = Gest
+    green = G_est
     blue  = np.empty_like(img_float)
  
     green[top_right]   = img_float[top_right]

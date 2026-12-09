@@ -29,7 +29,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import ndimage
 
-from ...core.bayer import get_mosaic_masks_RGB
+from ...core.bayer import get_mosaic_masks_rgb
 
 __all__ = ["dlmmse_demosaic"]
 
@@ -101,7 +101,7 @@ def dlmmse_demosaic(image: np.ndarray, pattern: str = "RGGB") -> np.ndarray:
         Image RGB démosaïquée, forme ``(H, W, 3)``.
     """
     image = np.asarray(image, dtype=np.float64)
-    red_mask, green_mask, blue_mask = get_mosaic_masks_RGB(pattern, image.shape)
+    red_mask, green_mask, blue_mask = get_mosaic_masks_rgb(pattern, image.shape)
     green_mask = green_mask.astype(bool)
     red_mask = red_mask.astype(bool)
     blue_mask = blue_mask.astype(bool)

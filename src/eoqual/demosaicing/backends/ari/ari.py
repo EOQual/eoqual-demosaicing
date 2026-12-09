@@ -24,10 +24,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from ...core.bayer import get_mosaic_masks_RGB
-from .lib.ARIgreen_interpolation import ARIgreen_interpolation
-from .lib.ARIred_blue_interpolation_first import ARIred_blue_interpolation_first
-from .lib.ARIred_blue_interpolation_second import ARIred_blue_interpolation_second
+from ...core.bayer import get_mosaic_masks_rgb
+from .lib.ari_green_interpolation import ari_green_interpolation
+from .lib.ari_red_blue_interpolation_first import ari_red_blue_interpolation_first
+from .lib.ari_red_blue_interpolation_second import ari_red_blue_interpolation_second
 
 __all__ = ["ari_demosaic"]
 
@@ -53,19 +53,19 @@ def ari_demosaic(image: np.ndarray, pattern: str = "RGGB") -> np.ndarray:
     eps = 1e-10
 
     # Masque RGB de la mosaïque
-    mask = np.stack(get_mosaic_masks_RGB(pattern, image.shape), -1)
+    mask = np.stack(get_mosaic_masks_rgb(pattern, image.shape), -1)
 
     # Génération de la mosaïque par canal
     mosaic = (image[..., None] * mask).astype(np.float32)
 
     # Interpolation du canal vert
-    green = ARIgreen_interpolation(mosaic, mask, pattern, eps)
+    green = ari_green_interpolation(mosaic, mask, pattern, eps)
 
     # Interpolation rouge/bleu — première étape (diagonale)
-    red, blue = ARIred_blue_interpolation_first(green, mosaic, mask, eps)
+    red, blue = ari_red_blue_interpolation_first(green, mosaic, mask, eps)
 
     # Interpolation rouge/bleu — seconde étape (horizontale/verticale)
-    red, blue = ARIred_blue_interpolation_second(green, red, blue, mask, eps)
+    red, blue = ari_red_blue_interpolation_second(green, red, blue, mask, eps)
 
     rgb = np.zeros(mosaic.shape, dtype=np.float32)
     rgb[:, :, 0] = red

@@ -32,7 +32,7 @@ Principe (article, Fig. 1) :
    diagonale aux positions de l'autre couleur (Eq. 2-14/2-15/2-16), puis
    complétion axiale aux positions vertes (Eq. 2-17/2-18) — cette
    dernière étape distingue les deux sous-types de pixel vert du motif
-   de Bayer (``Gr``/``Gb``, cf. ``core.bayer.get_mosaic_masks_GGRB``),
+   de Bayer (``Gr``/``Gb``, cf. ``core.bayer.get_mosaic_masks_ggrb``),
    dont l'axe « couleur cible native » est respectivement les lignes ou
    les colonnes ; la même formule est appliquée à l'image transposée
    pour le second sous-type plutôt que d'écrire deux variantes.
@@ -51,7 +51,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 from scipy import ndimage
 
-from ...core.bayer import get_mosaic_masks_GGRB, get_mosaic_masks_RGB
+from ...core.bayer import get_mosaic_masks_ggrb, get_mosaic_masks_rgb
 
 __all__ = ["cdm_demosaic"]
 
@@ -272,13 +272,13 @@ def cdm_demosaic(image: np.ndarray, pattern: str = "RGGB") -> np.ndarray:
     ``docs/technique/methodes-publiees.md`` (§8).
     """
     mosaic = np.asarray(image, dtype=np.float64)
-    red_mask, green_mask, blue_mask = get_mosaic_masks_RGB(pattern, mosaic.shape)
+    red_mask, green_mask, blue_mask = get_mosaic_masks_rgb(pattern, mosaic.shape)
     green_mask = green_mask.astype(bool)
     red_mask = red_mask.astype(bool)
     blue_mask = blue_mask.astype(bool)
     nongreen_mask = ~green_mask
 
-    mask_gr, mask_gb, _, _ = get_mosaic_masks_GGRB(pattern, mosaic.shape)
+    mask_gr, mask_gb, _, _ = get_mosaic_masks_ggrb(pattern, mosaic.shape)
     mask_gr = mask_gr.astype(bool)
     mask_gb = mask_gb.astype(bool)
 
