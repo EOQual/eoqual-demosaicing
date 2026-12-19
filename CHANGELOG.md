@@ -2,7 +2,7 @@
 
 ## Version History
 
-Non publié
+0.3.1 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.7.0, pour rester installable avec les
         autres modules EOQual qui en utilisent les nouveautés. Aucun
