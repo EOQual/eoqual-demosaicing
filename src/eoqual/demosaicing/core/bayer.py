@@ -5,7 +5,7 @@ Fonctions communes de manipulation des motifs de Bayer (masques par
 canal, extraction/combinaison de plans, simulation de mosaïque),
 partagées par tous les backends.
 
-Toutes dérivent de la table unique de motifs d'``eoqual.core.bayer``
+Toutes dérivent de la table unique de motifs d'``eoqual.core.sensor.bayer``
 (``RGGB``, ``BGGR``, ``GRBG``, ``GBRG``, lus ligne par ligne depuis le
 pixel en haut à gauche) : les quatre motifs sont cohérents d'une
 fonction à l'autre par construction.
@@ -16,7 +16,7 @@ from typing import Literal, Tuple
 
 import numpy as np
 
-from eoqual.core.bayer import bayer_masks, bayer_offsets
+from eoqual.core.sensor.bayer import bayer_masks, bayer_offsets
 
 __all__ = [
     'combine_channels',

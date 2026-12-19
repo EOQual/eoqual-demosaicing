@@ -99,7 +99,7 @@ démosaïçage.
 - **bruit de chrominance résiduel** — les défauts visés : écart-type de U
   et V (base orthonormée du [§11.3](modele.md#113-ce-que-le-démosaïçage-fait-du-bruit)) dans des zones uniformes, après
   retrait du plan moyen de chaque zone (un dégradé d'éclairement n'est pas
-  du bruit ; `eoqual.core.detrend.fit_plane_residual`) ;
+  du bruit ; `eoqual.core.image.detrend.fit_plane_residual`) ;
 - **bruit de luminance résiduel** : même mesure sur Y ;
 - **détails conservés** : énergie du gradient de Y dans des zones
   texturées, rapportée à celle de l'image démosaïquée non débruitée (1 =

@@ -141,7 +141,7 @@ def auto_rois(reference_rgb: np.ndarray, block: int = 32, n_flat: int = 4, n_tex
 
 def _residual_std(channel: np.ndarray) -> float:
     """Écart-type après retrait du plan moyen (un dégradé d'éclairement n'est pas du bruit)."""
-    from eoqual.core.detrend import fit_plane_residual
+    from eoqual.core.image.detrend import fit_plane_residual
 
     yy, xx = np.indices(channel.shape)
     coords = np.column_stack([xx.ravel(), yy.ravel()]).astype(np.float64)

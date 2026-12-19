@@ -57,7 +57,7 @@ rich) : toutes BSD/MIT/Apache-2.0.
 
 ### 2.1bis Dépendance interne EOQual
 
-`eoqual-core` (MIT, même auteur) : motifs de Bayer (`eoqual.core.bayer`),
+`eoqual-core` (MIT, même auteur) : motifs de Bayer (`eoqual.core.sensor.bayer`),
 numpy et scipy seulement.
 
 ### 2.2 Jeux de données de test

@@ -4,7 +4,11 @@
 
 Non publié
 
-:   -   Nommage PEP 8 (snake_case, avec exception pour la notation
+:   -   eoqual-core épinglé sur v0.6.0 (modules rangés en
+        sous-paquets) : imports `eoqual.core.sensor.bayer` et
+        `eoqual.core.image.detrend`. Aucun changement de
+        comportement.
+    -   Nommage PEP 8 (snake_case, avec exception pour la notation
         physique et mathématique, dont les canaux `R`, `Gr`, `Gb`, `B`).
         **Fonctions renommées** dans `core.bayer` :
         `get_mosaic_masks_rgb` (ex-`get_mosaic_masks_RGB`) et
