@@ -30,6 +30,11 @@ Données réelles (mosaïque 2D en DN, .npy ou .tif ; a et b en DN) :
 Simulation (sans données ; 400 e⁻ à pleine échelle, 12 bits) :
 
     python examples/real_data_protocol.py --simulate capitole_2048_cog.tif --out protocole/
+    python examples/real_data_protocol.py --simulate capitole_2048 --out protocole/   # catalogue
+
+``--simulate`` accepte un chemin ou un nom du catalogue d'eoqual-images
+(``examples/_images.py``, variable ``EOQUAL_IMAGES``) ; seul l'extrait
+simulé est lu.
 
 Zones imposées (coordonnées dans l'image recadrée, répétables) :
 
@@ -218,14 +223,13 @@ def simulate_raw(image_path: str, electrons: float = 400.0, read_noise_e: float 
     ``electrons`` à pleine échelle, bruit de lecture ``read_noise_e``. Renvoie
     (mosaïque en DN, vérité linéaire RGB, a_DN, b_DN).
     """
-    import tifffile
-
+    import _images
     from joint_denoising_study import mosaic_rggb, srgb_to_linear
 
     if pattern != "RGGB":
         raise ValueError("La simulation ne produit qu'une mosaïque RGGB.")
     r, c, n = crop
-    truth = srgb_to_linear(tifffile.imread(image_path)[r : r + n, c : c + n, :3].astype(np.float64))
+    truth = srgb_to_linear(_images.read_rgb8(image_path, (r, c, n, n)).astype(np.float64))
     rng = np.random.default_rng(seed)
     s = dn_max - offset
     gain = electrons / s                                    # e⁻/DN
@@ -276,7 +280,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument("--raw", help="mosaïque brute 2D en DN (.npy ou .tif)")
-    src.add_argument("--simulate", metavar="IMAGE", help="image supposée sans bruit (simulation)")
+    src.add_argument("--simulate", metavar="IMAGE",
+                     help="image supposée sans bruit (simulation) : chemin ou nom du catalogue d'eoqual-images")
     p.add_argument("--offset", type=float, default=0.0)
     p.add_argument("--dn-max", type=float, default=4095.0)
     p.add_argument("--a", type=float, help="plancher du modèle σ² = a + b·(DN − offset), en DN² (bruit de lecture²)")

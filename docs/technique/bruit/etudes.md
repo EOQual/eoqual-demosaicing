@@ -4,7 +4,9 @@
 
 - **Scène** : extrait 2048×2048 de l'**Orthophotoplan 2024** de Toulouse
   Métropole (secteur du Capitole, 5 cm, août 2024 ; © Toulouse Métropole,
-  Licence Ouverte v2.0 Etalab), **supposé sans bruit**, linéarisé par
+  Licence Ouverte v2.0 Etalab ; ``capitole_2048`` du catalogue
+  d'[eoqual-images](https://github.com/EOQual/eoqual-images), nom accepté
+  par les exemples), **supposé sans bruit**, linéarisé par
   l'inverse du gamma sRGB. Quatre zones de 512×512 : *tuiles*,
   *végétation*, *pavés*, *verrière*.
 - **Acquisition simulée** : mosaïque RGGB, bruit ``σ² = a + b·L`` avec

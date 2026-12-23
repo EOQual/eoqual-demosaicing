@@ -52,6 +52,13 @@ colour-science = [
 ]
 rich = "*"
 
+# Exemples : images de référence par leur nom de catalogue (examples/_images.py).
+[tool.poetry.group.examples]
+optional = true
+
+[tool.poetry.group.examples.dependencies]
+eoqual-images = {git = "https://github.com/EOQual/eoqual-images.git", tag = "v0.1.0"}
+
 [tool.poetry.group.docs.dependencies]
 sphinx = "*"
 sphinx-rtd-theme = "*"

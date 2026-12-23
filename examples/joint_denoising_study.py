@@ -22,6 +22,11 @@ Scores : CPSNR et ΔE2000 moyen, calculés en sRGB (espace d'affichage).
 
     python examples/joint_denoising_study.py IMAGE.tif [--out DIR] [--fast]
 
+L'image se donne par son chemin, ou par son nom dans le catalogue
+d'eoqual-images (``examples/_images.py``, variable ``EOQUAL_IMAGES``,
+par exemple ``capitole_2048``) ; seul l'extrait 2048 × 2048 du coin haut
+gauche est lu.
+
 Dépendances de l'étude (hors paquet) : eoqual-denoising, eoqual-metrics,
 tifffile, scikit-image ; deepinv + torch pour les chaînes DRUNet
 (sautées sinon). Les vignettes PNG sont écrites dans ``--out``.
@@ -261,15 +266,15 @@ def floors(src):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("image")
+    parser.add_argument("image", help="orthophoto RVB 8 bits, ou nom du catalogue d'eoqual-images")
     parser.add_argument("--out", default="joint_denoising_study")
     parser.add_argument("--fast", action="store_true", help="une zone, un niveau de bruit")
     args = parser.parse_args()
-    import tifffile
+    import _images
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    src = tifffile.imread(args.image)[..., :3]
+    src = _images.read_rgb8(args.image, (0, 0, 2048, 2048))
     ch = Chains()
     crops = dict(list(CROPS.items())[:1]) if args.fast else CROPS
     levels = FULL_SCALE_E[1:2] if args.fast else FULL_SCALE_E

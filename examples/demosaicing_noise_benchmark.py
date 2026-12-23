@@ -16,6 +16,11 @@ C balayé pour comparer l'optimum mesuré à la prédiction C = √κ_Y.
     python examples/demosaicing_noise_benchmark.py IMAGE.tif --plot-only   # figure depuis results.json
 
 Même scène et mêmes dépendances que ``joint_denoising_study.py``.
+
+L'image se donne par son chemin, ou par son nom dans le catalogue
+d'eoqual-images (``examples/_images.py``, variable ``EOQUAL_IMAGES``,
+par exemple ``capitole_2048``) ; seul l'extrait 2048 × 2048 du coin haut
+gauche est lu.
 """
 from __future__ import annotations
 
@@ -128,7 +133,7 @@ def plot_rule(report, path):
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("image")
+    parser.add_argument("image", help="orthophoto RVB 8 bits, ou nom du catalogue d'eoqual-images")
     parser.add_argument("--out", default="demosaicing_noise_benchmark")
     parser.add_argument("--plot-only", action="store_true")
     args = parser.parse_args()
@@ -136,11 +141,11 @@ def main() -> None:
         report = json.loads((Path(args.out) / "results.json").read_text())
         plot_rule(report, Path(args.out) / "facteur_C_vs_kappa.png")
         return
-    import tifffile
+    import _images
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    src = tifffile.imread(args.image)[..., :3]
+    src = _images.read_rgb8(args.image, (0, 0, 2048, 2048))
     big = mosaic_rggb(srgb_to_linear(src[:2048, :2048].astype(np.float64)))
     small = mosaic_rggb(srgb_to_linear(src[:512, :512].astype(np.float64)))
     zones = {n: srgb_to_linear(src[r : r + 512, c : c + 512].astype(np.float64)) for n, (r, c) in CROPS.items()}

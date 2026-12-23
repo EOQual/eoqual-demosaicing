@@ -2,6 +2,15 @@
 
 ## Version History
 
+Non publié
+
+:   -   Exemples `joint_denoising_study.py`,
+        `demosaicing_noise_benchmark.py` et `real_data_protocol.py`
+        (`--simulate`) : l'image se donne aussi par son nom dans le
+        catalogue d'eoqual-images (`capitole_2048`), seul l'extrait
+        utilisé étant lu (`examples/_images.py`, groupe de dépendances
+        optionnel `examples`).
+
 0.3.1 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.7.0, pour rester installable avec les
