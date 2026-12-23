@@ -2,7 +2,7 @@
 
 ## Version History
 
-Non publié
+0.3.2 (2026-12-23)
 
 :   -   Exemples `joint_denoising_study.py`,
         `demosaicing_noise_benchmark.py` et `real_data_protocol.py`
